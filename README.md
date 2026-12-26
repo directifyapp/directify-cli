@@ -242,6 +242,8 @@ directify listings bulk-create --file ./listings.json
 
 > **Linking organizers:** `--organizers` (and the `organizers` array in the bulk JSON) takes a comma-separated list of organizer IDs to associate the listing with. Only organizers in the same directory are linked; out-of-directory IDs are ignored. On `update`, the list replaces the listing's current organizers. Use `directify organizers list` to find the IDs.
 
+> **Submitter:** every listing has a read-only `submitter` (`id`, `name`, `email`): the account that submitted or claimed it. For listings added from the dashboard, an import or the API it is the directory owner (or the team member who added it). `listings list` shows the submitter's email; `listings get` and `--json` return the whole object. It is not the listing's own contact email (`--email`), and it cannot be set.
+
 ### Organizers
 
 Organizers (agencies, studios, event hosts, etc.) can be linked to multiple listings.
@@ -276,12 +278,18 @@ directify articles create \
   --title "Best Italian Restaurants in NYC" \
   --markdown "# Top Picks\n\nHere are our favorites..." \
   --categories "Reviews,Italian" \
+  --author "Ada Writer" \
   --thumbnail-url "https://example.com/image.jpg" \
   --seo-title "Best Italian Restaurants" \
   --seo-description "Discover the top Italian restaurants in New York City"
 
 # Update
 directify articles update 789 --title "Updated Title" --active true
+
+# Set the author by name or by ID, or remove it
+directify articles update 789 --author "Ada Writer"
+directify articles update 789 --author-id 3
+directify articles update 789 --author-id null
 
 # Toggle active/inactive
 directify articles toggle 789
@@ -292,6 +300,8 @@ directify articles delete 789
 # Check if slug exists
 directify articles exists --slug "best-italian-restaurants"
 ```
+
+> **Authors:** `--author` takes a name. It is matched against the directory's authors without regard to letter case; if no author has that name, one is created. `--author-id` takes the ID of one of the directory's authors and wins when both are given. On `update`, `--author-id null` (or `--author ""`) removes the author, and leaving both out keeps the current one. `articles list` shows the author's name; `articles get` and `--json` return the whole `author` object (`id`, `name`, `bio`, `url`, `avatar_url`), or `null`.
 
 ### Custom Pages
 

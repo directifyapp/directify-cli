@@ -29,6 +29,7 @@ listings
           { key: 'id', label: 'ID' },
           { key: 'name', label: 'Name', maxWidth: 35 },
           { key: 'slug', label: 'Slug', maxWidth: 25 },
+          { key: 'submitter.email', label: 'Submitter', maxWidth: 30 },
           { key: 'is_active', label: 'Active' },
           { key: 'is_featured', label: 'Featured' },
         ]);

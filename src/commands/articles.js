@@ -28,6 +28,15 @@ function buildSeo(opts) {
   return Object.keys(seo).length > 0 ? seo : undefined;
 }
 
+/** --author-id takes an author ID; "null" (or an empty value) means no author. */
+function parseAuthorId(value) {
+  if (value === '' || value === 'null') return null;
+  if (!/^\d+$/.test(value)) {
+    throw new Error(`Invalid --author-id "${value}". Use an author ID (a whole number) or null.`);
+  }
+  return Number(value);
+}
+
 articles
   .command('list')
   .alias('ls')
@@ -50,6 +59,7 @@ articles
           { key: 'id', label: 'ID' },
           { key: 'title', label: 'Title', maxWidth: 40 },
           { key: 'slug', label: 'Slug', maxWidth: 25 },
+          { key: 'author.name', label: 'Author', maxWidth: 20 },
           { key: 'active', label: 'Active' },
           { key: 'published_at', label: 'Published' },
         ]);
@@ -91,6 +101,8 @@ articles
   .option('--thumbnail-alt <text>', 'Alt text for the thumbnail image')
   .option('--published-at <date>', 'Publish date (defaults to now; pass a past date to backdate or a future one to schedule)')
   .option('--categories <names>', 'Category names (comma-separated)')
+  .option('--author <name>', 'Author name (matched to an existing author ignoring letter case; created if new)')
+  .option('--author-id <id>', "ID of one of this directory's authors (wins over --author)")
   .option('--seo-title <text>', 'SEO title')
   .option('--seo-description <text>', 'SEO description')
   .option('--seo-keywords <text>', 'SEO keywords (comma-separated)')
@@ -117,6 +129,8 @@ articles
       if (opts.thumbnailAlt) body.thumbnail_alt_text = opts.thumbnailAlt;
       if (opts.publishedAt) body.published_at = opts.publishedAt;
       if (opts.categories) body.categories = opts.categories.split(',').map((s) => s.trim());
+      if (opts.author) body.author = opts.author;
+      if (opts.authorId !== undefined) body.author_id = parseAuthorId(opts.authorId);
       const seo = buildSeo(opts);
       if (seo) body.seo = seo;
       body.active = !opts.inactive;
@@ -145,6 +159,8 @@ articles
   .option('--thumbnail-alt <text>', 'Alt text for the thumbnail image')
   .option('--published-at <date>', 'Publish date (pass a past date to backdate or a future one to schedule)')
   .option('--categories <names>', 'Category names (comma-separated)')
+  .option('--author <name>', 'Author name (matched to an existing author ignoring letter case; created if new); pass "" to remove the author')
+  .option('--author-id <id>', "ID of one of this directory's authors (wins over --author); pass null to remove the author")
   .option('--seo-title <text>', 'SEO title')
   .option('--seo-description <text>', 'SEO description')
   .option('--seo-keywords <text>', 'SEO keywords (comma-separated)')
@@ -172,6 +188,9 @@ articles
       if (opts.thumbnailAlt) body.thumbnail_alt_text = opts.thumbnailAlt;
       if (opts.publishedAt) body.published_at = opts.publishedAt;
       if (opts.categories) body.categories = opts.categories.split(',').map((s) => s.trim());
+      // An empty --author is sent on purpose: it removes the author.
+      if (opts.author !== undefined) body.author = opts.author;
+      if (opts.authorId !== undefined) body.author_id = parseAuthorId(opts.authorId);
       if (opts.active !== undefined) body.active = opts.active === 'true';
       const seo = buildSeo(opts);
       if (seo) body.seo = seo;
