@@ -158,6 +158,10 @@ directify listings list
 directify listings list --page 2
 directify listings ls --json
 
+# 1 to 500 per page (default 100), and only what changed since a point in time
+directify listings list --per-page 500
+directify listings list --updated-since 2026-12-26T14:20:00Z --per-page 500 --json
+
 # Get a specific listing
 directify listings get 456
 
@@ -243,6 +247,36 @@ directify listings bulk-create --file ./listings.json
 > **Linking organizers:** `--organizers` (and the `organizers` array in the bulk JSON) takes a comma-separated list of organizer IDs to associate the listing with. Only organizers in the same directory are linked; out-of-directory IDs are ignored. On `update`, the list replaces the listing's current organizers. Use `directify organizers list` to find the IDs.
 
 > **Submitter:** every listing has a read-only `submitter` (`id`, `name`, `email`): the account that submitted or claimed it. For listings added from the dashboard, an import or the API it is the directory owner (or the team member who added it). `listings list` shows the submitter's email; `listings get` and `--json` return the whole object. It is not the listing's own contact email (`--email`), and it cannot be set.
+
+> **Only what changed:** `listings list --updated-since <date>` returns only the listings whose `updated_at` is at or after that moment (an ISO 8601 date and time, with or without a UTC offset). The order stays by ID and it combines with `--per-page` and `--page`. The comparison is inclusive, so for a sync store the time your run started and pass it on the next run. `updated_at` moves when a listing's own fields or custom field values change, when a claim on it is approved, and when its categories, tags or organizers change through the API. It does not move when only the listing's SEO fields change (`seo_title`, `seo_description`, `og_image`, `schema`, `head_html`) or when only its translations change, so a sync that relies on `--updated-since` will not see those two kinds of change. Deleted listings are not reported. A page of 500 listings is a large response (around 3 MB for listings with a few kilobytes of text and 14 custom fields).
+
+### Claims
+
+A claim is a visitor's request to take over a listing.
+
+```bash
+# List (oldest first), or only the ones waiting for a decision
+directify claims list
+directify claims list --status pending
+directify claims ls --json
+
+# The claims on one listing, 50 per page
+directify claims list --project-id 9 --per-page 50 --page 2
+
+# Get a specific claim
+directify claims get 42
+
+# Approve: the claimant becomes the listing's owner and is emailed their login details
+# (the approval email, unless that notification is turned off in the directory's settings)
+directify claims approve 42
+
+# Reject: the claimant receives the rejection email; the listing does not change
+directify claims reject 42
+```
+
+`claims list` shows the claim ID, its status (`pending`, `approved` or `rejected`), the claimant's name and email, and the listing's name; `--json` returns everything, including `proof`, `via_invite`, `admin_notes` and the listing's `submitter`. `--status` takes `pending`, `approved` or `rejected`, `--project-id` a listing ID, `--per-page` a whole number from 1 to 500 (default 100).
+
+> **Approve and reject** do exactly what the Approve and Reject buttons in the dashboard do, including the `claim.approved` / `claim.rejected` webhook, and neither can be undone through the API. Only a pending claim can be decided. Repeating the decision a claim already has returns the claim unchanged and sends no second email, so a retried command is safe; the opposite decision on a decided claim fails with a 409 error. Listing and getting claims works for every role that can use the API; approving and rejecting need edit access (owner, manager or editor), and a viewer gets an "Access denied" error.
 
 ### Organizers
 

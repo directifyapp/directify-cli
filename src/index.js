@@ -8,6 +8,7 @@ import categories from './commands/categories.js';
 import tags from './commands/tags.js';
 import fields from './commands/fields.js';
 import listings from './commands/listings.js';
+import claims from './commands/claims.js';
 import articles from './commands/articles.js';
 import pages from './commands/pages.js';
 import organizers from './commands/organizers.js';
@@ -19,7 +20,7 @@ const program = new Command();
 program
   .name('directify')
   .description('Official CLI for Directify - manage your directory websites from the command line.')
-  .version('1.8.0');
+  .version('1.9.0');
 
 program.addCommand(auth);
 program.addCommand(config);
@@ -29,6 +30,7 @@ program.addCommand(categories);
 program.addCommand(tags);
 program.addCommand(fields);
 program.addCommand(listings);
+program.addCommand(claims);
 program.addCommand(articles);
 program.addCommand(pages);
 program.addCommand(organizers);

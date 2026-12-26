@@ -7,6 +7,14 @@ import ora from 'ora';
 
 const listings = new Command('listings').description('Manage listings (projects)');
 
+/** --per-page takes a whole number from 1 to 500. */
+function parsePerPage(value) {
+  if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 500) {
+    throw new Error(`Invalid --per-page "${value}". Use a whole number from 1 to 500.`);
+  }
+  return Number(value);
+}
+
 listings
   .command('list')
   .alias('ls')
@@ -14,12 +22,20 @@ listings
   .option('-d, --directory <id>', 'Directory ID')
   .option('--locale <code>', LOCALE_HELP)
   .option('--page <n>', 'Page number', '1')
+  .option('--per-page <n>', 'Listings per page, 1 to 500 (default: 100)')
+  .option(
+    '--updated-since <date>',
+    'Only listings updated at or after this moment, inclusive (ISO 8601 date and time, e.g. 2026-12-26T14:20:00Z). A change to only a listing\'s SEO fields or only its translations does not count'
+  )
   .option('--json', 'Output as JSON')
   .action(async (opts) => {
     const spinner = ora('Fetching listings...').start();
     try {
       const dir = resolveDirectory(opts);
-      const data = await api.get(localized(`/directories/${dir}/projects?page=${opts.page}`, opts.locale));
+      const query = new URLSearchParams({ page: opts.page });
+      if (opts.perPage !== undefined) query.set('per_page', parsePerPage(opts.perPage));
+      if (opts.updatedSince) query.set('updated_since', opts.updatedSince);
+      const data = await api.get(localized(`/directories/${dir}/projects?${query}`, opts.locale));
       spinner.stop();
       if (opts.json) {
         printJson(data);
