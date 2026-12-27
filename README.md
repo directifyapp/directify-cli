@@ -340,9 +340,13 @@ directify articles exists --slug "best-italian-restaurants"
 ### Custom Pages
 
 ```bash
-# List
+# List (paginated, in menu order then by ID)
 directify pages list
+directify pages list --page 2
 directify pages ls --json
+
+# 1 to 500 per page (default 100)
+directify pages list --per-page 500 --json
 
 # Get
 directify pages get 12
@@ -385,6 +389,8 @@ directify pages toggle 12
 # Delete
 directify pages delete 12
 ```
+
+> **More than 100 custom pages:** `pages list` returns 100 per page, in menu order and then by ID. The line under the table (`Page 1 of 3 (240 total)`) and `meta.last_page` / `meta.total` in the `--json` output tell how many pages of results there are: pass `--page 2`, `--page 3` and so on, or raise `--per-page` (a whole number from 1 to 500). Every custom page comes with its full `markdown`, so a high `--per-page` is a large response.
 
 ### Theme
 

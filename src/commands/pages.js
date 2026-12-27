@@ -6,18 +6,30 @@ import ora from 'ora';
 
 const pages = new Command('pages').description('Manage custom pages');
 
+/** --per-page takes a whole number from 1 to 500. */
+function parsePerPage(value) {
+  if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 500) {
+    throw new Error(`Invalid --per-page "${value}". Use a whole number from 1 to 500.`);
+  }
+  return Number(value);
+}
+
 pages
   .command('list')
   .alias('ls')
-  .description('List all custom pages')
+  .description('List custom pages (paginated, in menu order then by ID)')
   .option('-d, --directory <id>', 'Directory ID')
   .option('--locale <code>', LOCALE_HELP)
+  .option('--page <n>', 'Page number', '1')
+  .option('--per-page <n>', 'Custom pages per page, 1 to 500 (default: 100)')
   .option('--json', 'Output as JSON')
   .action(async (opts) => {
     const spinner = ora('Fetching pages...').start();
     try {
       const dir = resolveDirectory(opts);
-      const data = await api.get(localized(`/directories/${dir}/pages`, opts.locale));
+      const query = new URLSearchParams({ page: opts.page });
+      if (opts.perPage !== undefined) query.set('per_page', parsePerPage(opts.perPage));
+      const data = await api.get(localized(`/directories/${dir}/pages?${query}`, opts.locale));
       spinner.stop();
       if (opts.json) {
         printJson(data);

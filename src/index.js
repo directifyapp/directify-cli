@@ -20,7 +20,7 @@ const program = new Command();
 program
   .name('directify')
   .description('Official CLI for Directify - manage your directory websites from the command line.')
-  .version('1.9.0');
+  .version('1.10.0');
 
 program.addCommand(auth);
 program.addCommand(config);
