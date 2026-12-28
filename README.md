@@ -423,6 +423,39 @@ directify theme set --file theme.json
 directify theme preview --page home --width 375 --out home-mobile.png
 ```
 
+`custom_css_vars` takes plain CSS values only (no braces, semicolons or `url()`). For CSS rules, use `custom-css`.
+
+### Custom CSS
+
+CSS rules for what the theme has no setting for: selectors, media queries, `::before` and so on. These are the entries under **Settings > Custom Codes** in the dashboard.
+
+```bash
+# List / get
+directify custom-css list
+directify custom-css ls --json
+directify custom-css get 7
+
+# Create, from a file or inline
+directify custom-css create --name "Listing card layout" --css-file ./cards.css
+directify custom-css create --name "Home hero" --placement home --css ".hero { min-height: 60vh; }"
+
+# Change the CSS: save the current CSS, edit it, send all of it back
+directify custom-css get 7 | jq -r '.css // ""' > custom.css
+directify custom-css update 7 --css-file custom.css
+
+# Rename it or change the pages it applies to
+directify custom-css update 7 --name "Cards" --placement listings
+
+# Delete
+directify custom-css delete 7
+```
+
+`--placement` is the pages the CSS applies to: `all` (the default), `home`, `listings`, `blog`, `articles`, `custom_pages`, `categories` or `submit`. The CSS is plain CSS without `<style>` tags, up to 100,000 characters. Changes are live at once; look at the result with `directify theme preview`.
+
+> **An update replaces the entry's whole CSS.** Rules you leave out of `--css` / `--css-file` are gone, so start from the current CSS as shown above.
+
+> **CSS only:** these commands never read or write JavaScript or HTML. `other_sections` names the parts of an entry that hold JavaScript or HTML added in the dashboard. Such an entry can have its name and CSS changed, but changing its placement or deleting it fails with a validation error: do that in the dashboard. Custom CSS works for the directory's owner and managers, on a plan with both API access and custom code (Professional and up); otherwise the commands fail with an "Access denied" error.
+
 ## Multi-language Directories
 
 **Reading in a language.** Every `list` and `get` command for listings, categories, tags, custom fields, organizers, articles and pages takes `--locale <code>`; text then comes back in that language. Without it, records come back as stored.
